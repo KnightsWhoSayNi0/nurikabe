@@ -41,33 +41,23 @@ class Main {
         {-1, -1}
     };
 
-    final int[][] POOL1 = {
-        {0, 0},
+    final int[][][] POOLS = {{
         {-1, 0},
         {-1, -1},
         {0, -1},
-    };
-
-    final int[][] POOL2 = {
-        {0, 0},
+    },{
         {-1, 0},
         {-1, 1},
         {0, 1},
-    };
-
-    final int[][] POOL3 = {
-        {0, 0},
+    },{
         {1, 0},
         {1, -1},
         {0, -1},
-    };
-
-    final int[][] POOL4 = {
-        {0, 0},
+    },{
         {1, 0},
         {1, 1},
         {0, 1},
-    };
+    }};
 
     /**
      * Set nearby grid cells
@@ -273,7 +263,31 @@ class Main {
             printGrid(grid, "Sea connections:");
 
             // pool prevention - prevent 2x2 sea blocks
-
+            // don't include edges; we already search those
+            for (int i = 1; i < ROWS - 1; i++) {
+                for (int j = 1; j < COLS - 1; j++) {
+                    if (grid[i][j] != SEA) {
+                        continue;
+                    }
+                    for (int poolSelect = 0; poolSelect < 4; poolSelect++) {
+                        int count = 0;
+                        List<Integer[]> pool = getNear(POOLS[poolSelect], i, j);
+                        for (Integer[] coords : pool) {
+                            if (grid[coords[0]][coords[1]] == SEA) {
+                                count++;
+                            }
+                        }
+                        if (count == 2) {
+                            for (Integer[] coords : pool) {
+                                if (grid[coords[0]][coords[1]] == UNKNOWN) {
+                                    grid[coords[0]][coords[1]] = LAND;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            printGrid(grid, "Pool prevention:");
 
             // land connection prevention - make sure that islands couldn't possibly touch
 
