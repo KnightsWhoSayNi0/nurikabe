@@ -56,6 +56,37 @@ class Main {
         return rv;
     }
 
+    char[][] imprintMap(char[][] grid, int row, int col, List<Integer[]> surrounding) {
+        if (grid[row][col] <= 0x31)
+            return grid;
+
+        for (Integer[] c : surrounding) {
+            int nr = c[0], nc = c[1];
+
+            if (grid[nr][nc] >= grid[row][col]) {
+                continue;
+            }
+
+            grid[nr][nc] = (char) (grid[row][col] - 1);
+
+            grid = imprintMap(grid, nr, nc, getNear(ADJACENT, nr, nc));
+        }
+
+        return grid;
+    }
+
+    char[][] deepCopy(char[][] input) {
+        char[][] rv = new char[ROWS][COLS];
+
+        for (int i = 0; i < ROWS; i++) {
+            for (int j = 0; j < COLS; j++) {
+                rv[i][j] = GRID[i][j];
+            }
+        }
+
+        return rv;
+    }
+
     void printGrid(char[][] grid) {
         for (char[] row : grid) {
             for (char c : row) {
@@ -67,8 +98,8 @@ class Main {
     }
 
     void main(String[] args) {
-        // actually read from csv
-        char[][] grid = GRID.clone();
+        // TODO actually read from csv
+        char[][] grid = deepCopy(GRID);
         List<Integer[]> numbers = new ArrayList<>();
         printGrid(grid);
 
@@ -81,6 +112,7 @@ class Main {
                 }
             }
         }
+        System.out.println();
 
         // 1's surrounded by sea
         for (Integer[] coords : numbers) {
@@ -112,6 +144,37 @@ class Main {
         }
         printGrid(grid);
 
+        // untouchable cell
+        char[][] mapGrid = deepCopy(GRID);
+        for (Integer[] coords : numbers) {
+            int row = coords[0], col = coords[1];
+            mapGrid = imprintMap(mapGrid, row, col, getNear(ADJACENT, row, col));
+        }
+        for (int i = 0; i < ROWS; i++) {
+            for (int j = 0; j < COLS; j++) {
+                if (mapGrid[i][j] == 0x30) {
+                    grid[i][j] = SEA;
+                }
+            }
+        }
+        printGrid(grid);
 
+        boolean readyForFinal = false;
+        while (readyForFinal) {
+            // sea connections - connect isolated bits of sea together
+
+
+            // pool prevention - prevent 2x2 sea blocks
+
+
+            // land connection prevention - make sure that islands couldn't possibly touch
+
+
+            // island trials - generate islands, see if it works
+            // if trial successful, final islands
+
+        }
+
+        // final islands
     }
 }
