@@ -220,7 +220,7 @@ class Main {
                 }
             }
         }
-        printGrid(grid, "Unreachable cell");
+        printGrid(grid, "Unreachable cell:");
 
         boolean working = true;
         while (working) {
@@ -290,7 +290,6 @@ class Main {
             printGrid(grid, "Pool prevention:");
 
             // land connection prevention - make sure that islands couldn't possibly touch
-
 
             // island trials - generate islands, see if it works
             // if trial successful, final islands
