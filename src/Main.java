@@ -11,7 +11,7 @@ class Main {
         {'0', '0', '0', '0', '0', '0'},
         {'2', '0', '0', '2', '0', '0'}
     };
-    final char SEA = '@', LAND = '#', UNKNOWN = '0';
+    final char SEA = '@', LAND = '#', UNKNOWN = '0', ONE='1';
 
     final int[][] ADJACENT = {
         {1, 0},
@@ -117,7 +117,7 @@ class Main {
         // 1's surrounded by sea
         for (Integer[] coords : numbers) {
             int row = coords[0], col = coords[1];
-            if (grid[row][col] == '1') {
+            if (grid[row][col] == ONE) {
                 grid[row][col] = LAND;
                 grid = setNear(grid, ADJACENT, row, col, SEA);
             }
@@ -152,17 +152,52 @@ class Main {
         }
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLS; j++) {
-                if (mapGrid[i][j] == 0x30) {
+                if (mapGrid[i][j] == UNKNOWN) {
                     grid[i][j] = SEA;
                 }
             }
         }
         printGrid(grid);
 
-        boolean readyForFinal = false;
-        while (readyForFinal) {
+        boolean working = true;
+        while (working) {
             // sea connections - connect isolated bits of sea together
-
+            for (int i = 0; i < ROWS; i++) {
+                for (int j = 0; j < COLS; j++) {
+                    if (grid[i][j] == SEA) {
+                        List<Integer[]> near = getNear(ADJACENT, i, j);
+                        boolean sea_adjacent = false;
+                        for (Integer[] coords : near) {
+                            if (grid[coords[0]][coords[1]] == SEA) {
+                                sea_adjacent = true;
+                                break;
+                            }
+                        }
+                        if  (sea_adjacent) {
+                            continue;
+                        }
+                        for (Integer[] coords : near) {
+                            int k = coords[0], l = coords[1];
+                            boolean sea_nearby = false;
+                            if (grid[k][l] != UNKNOWN) {
+                                continue;
+                            }
+                            for (Integer[] coords2 : getNear(ADJACENT, k, l)) {
+                                int m = coords2[0] , n = coords2[1];
+                                if (grid[m][n] == SEA && m != i && n != j) {
+                                    sea_nearby = true;
+                                    break;
+                                }
+                            }
+                            if (sea_nearby) {
+                                grid[k][l] = SEA;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            printGrid(grid);
 
             // pool prevention - prevent 2x2 sea blocks
 
@@ -172,7 +207,7 @@ class Main {
 
             // island trials - generate islands, see if it works
             // if trial successful, final islands
-
+            working = false;
         }
 
         // final islands
