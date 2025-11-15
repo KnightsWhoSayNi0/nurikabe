@@ -1,3 +1,12 @@
+/**
+ * Nurikabe Puzzle Solver
+ *
+ * @author John Godman
+ * @author Alex Hatziyannis
+ * @author Jaila O'Connor
+ * @author Will Sellerberg
+ */
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +21,7 @@ class Main {
         {'2', '0', '0', '2', '0', '0'}
     };
     final char SEA = '@', LAND = '#', UNKNOWN = '0', ONE='1';
+    final char DIGIT_MIN = 0x30, DIGIT_MAX = 0x40;
 
     final int[][] ADJACENT = {
         {1, 0},
@@ -21,16 +31,53 @@ class Main {
     };
 
     final int[][] SURROUNDING = {
-            {1, 0},
-            {1, 1},
-            {-1, 0},
-            {-1, 1},
-            {0, 1},
-            {1, -1},
-            {0, -1},
-            {-1, -1}
+        {1, 0},
+        {1, 1},
+        {-1, 0},
+        {-1, 1},
+        {0, 1},
+        {1, -1},
+        {0, -1},
+        {-1, -1}
     };
 
+    final int[][] POOL1 = {
+        {0, 0},
+        {-1, 0},
+        {-1, -1},
+        {0, -1},
+    };
+
+    final int[][] POOL2 = {
+        {0, 0},
+        {-1, 0},
+        {-1, 1},
+        {0, 1},
+    };
+
+    final int[][] POOL3 = {
+        {0, 0},
+        {1, 0},
+        {1, -1},
+        {0, -1},
+    };
+
+    final int[][] POOL4 = {
+        {0, 0},
+        {1, 0},
+        {1, 1},
+        {0, 1},
+    };
+
+    /**
+     * Set nearby grid cells
+     * @param grid          char grid
+     * @param directions    direction modifiers
+     * @param row           center row
+     * @param col           center column
+     * @param value         value to set
+     * @return              modified char grid
+     */
     char[][] setNear(char[][] grid, int[][] directions, int row, int col, char value) {
         for (int[] d : directions) {
             int nr = row + d[0],
@@ -43,6 +90,13 @@ class Main {
         return grid;
     }
 
+    /**
+     * Get nearby cells
+     * @param directions    direction modifiers
+     * @param row           center row
+     * @param col           center column
+     * @return              list of coordinates
+     */
     List<Integer[]> getNear(int[][] directions, int row, int col) {
         List<Integer[]> rv = new ArrayList<>();
         for (int[] d : directions) {
@@ -56,8 +110,16 @@ class Main {
         return rv;
     }
 
+    /**
+     * Recursively imprint a pattern of reachable cells from a starting point
+     * @param grid          char grid
+     * @param row           starting row
+     * @param col           starting column
+     * @param surrounding   surrounding cells
+     * @return              modified char grid
+     */
     char[][] imprintMap(char[][] grid, int row, int col, List<Integer[]> surrounding) {
-        if (grid[row][col] <= 0x31)
+        if (grid[row][col] <= ONE)
             return grid;
 
         for (Integer[] c : surrounding) {
@@ -75,6 +137,11 @@ class Main {
         return grid;
     }
 
+    /**
+     * Deep copy a 2D char array
+     * @param input char array
+     * @return      copied array
+     */
     char[][] deepCopy(char[][] input) {
         char[][] rv = new char[ROWS][COLS];
 
@@ -87,7 +154,13 @@ class Main {
         return rv;
     }
 
-    void printGrid(char[][] grid) {
+    /**
+     * Print out the char grid with a message preceding
+     * @param grid  char grid
+     * @param msg   message
+     */
+    void printGrid(char[][] grid, String msg) {
+        System.out.println(msg);
         for (char[] row : grid) {
             for (char c : row) {
                 System.out.printf("%c ", c);
@@ -101,12 +174,12 @@ class Main {
         // TODO actually read from csv
         char[][] grid = deepCopy(GRID);
         List<Integer[]> numbers = new ArrayList<>();
-        printGrid(grid);
+        printGrid(grid, "Start:");
 
         // populate list of numbers
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLS; j++) {
-                if  (grid[i][j] > 0x30 && grid[i][j] < 0x40) {
+                if  (grid[i][j] > DIGIT_MIN && grid[i][j] < DIGIT_MAX) {
                     numbers.add(new Integer[]{i, j});
                     System.out.printf("%c: %d, %d\n", grid[i][j], i, j);
                 }
@@ -122,18 +195,18 @@ class Main {
                 grid = setNear(grid, ADJACENT, row, col, SEA);
             }
         }
-        printGrid(grid);
+        printGrid(grid, "1's:");
 
         // multiple numbers touching same cell
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLS; j++) {
-                if (grid[i][j] < 0x30 && grid[i][j] > 0x40) {
+                if (grid[i][j] < DIGIT_MIN && grid[i][j] > DIGIT_MAX) {
                     break;
                 }
                 int nearby = 0;
                 for (Integer[] coords : getNear(SURROUNDING, i, j)) {
                     int row = coords[0], col = coords[1];
-                    if (grid[row][col] > 0x30 && grid[row][col] < 0x40) {
+                    if (grid[row][col] > DIGIT_MIN && grid[row][col] < DIGIT_MAX) {
                         nearby++;
                     }
                 }
@@ -142,9 +215,9 @@ class Main {
                 }
             }
         }
-        printGrid(grid);
+        printGrid(grid, "Multiple numbers same cell:");
 
-        // untouchable cell
+        // unreachable cell
         char[][] mapGrid = deepCopy(GRID);
         for (Integer[] coords : numbers) {
             int row = coords[0], col = coords[1];
@@ -157,7 +230,7 @@ class Main {
                 }
             }
         }
-        printGrid(grid);
+        printGrid(grid, "Unreachable cell");
 
         boolean working = true;
         while (working) {
@@ -197,7 +270,7 @@ class Main {
                     }
                 }
             }
-            printGrid(grid);
+            printGrid(grid, "Sea connections:");
 
             // pool prevention - prevent 2x2 sea blocks
 
